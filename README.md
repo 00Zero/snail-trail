@@ -25,5 +25,13 @@ node tests/check-letters.js index.html tests/sheet.svg
 ```
 This draws every letter, number, and sample word to `tests/sheet.svg` (open it in a browser). It also simulates a child tracing each one at every trail width and reports any that don't finish. The "shortcut" numbers should stay well below 1.
 
+## Going back to an earlier letter shape
+`letter-versions/` keeps every version of the letters. Open `letter-versions/index.html` to see them side by side, each with a name like `b2`. Each `set-*.js` file is a complete, restorable copy of the letter section of `index.html`.
+
+After changing any letter, save the new set:
+```bash
+node letter-versions/build.js save short-name "What changed"
+```
+
 ## Ideas for later
 - Parent logins and progress synced across devices (Supabase)
