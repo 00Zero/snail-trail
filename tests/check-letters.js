@@ -5,7 +5,7 @@ const js=src.match(/<script>([\s\S]*)<\/script>/)[1];
 const geo=js.slice(js.indexOf('const L = {'), js.indexOf('/* ---------- Storage'));
 const api=new Function(geo+'; return {model,svgOf,L,DIG,SP,dist};')();
 const {model,SP,dist}=api;
-const items=[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(""),"Leo","Ava","Tim","Ella","Jack","Zoe","Bob","Sam","a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","0","1","2","3","4","5","6","7","8","9","cat","love","boat","jump","snail","wow","box","the"];
+const items=[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(""),"Leo","Ava","Tim","Ella","Jack","Zoe","Bob","Sam","a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","0","1","2","3","4","5","6","7","8","9","cat","love","boat","jump","snail","wow","box","the","bag","baby","jog","you","fig","quiz","abbey","Joy","Gigi","Yara","Zoey"];
 // proof sheet
 let x=0,y=0,rowH=340,cells=[],maxW=2200,rowX=0;
 const parts=[];
