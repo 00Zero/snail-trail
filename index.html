@@ -604,7 +604,8 @@ const ROUNDS=[null,
   {corr:0,center:1,thin:1,dots:1,k:1.05},
   {corr:0,center:0,dots:1,k:1.05},
   {corr:0,center:0,dots:0,k:1.15}];
-function cfg(){ return T.mode==="climb"?ROUNDS[T.round]:{corr:1,center:1,dots:S().dots,k:1}; }
+// T.round is 6 once a climb is finished; keep drawing with the last round's settings.
+function cfg(){ return T.mode==="climb"?ROUNDS[Math.min(T.round,5)]:{corr:1,center:1,dots:S().dots,k:1}; }
 function tolU(){ return Math.max(TOL[S().tol]*cfg().k, 18/T.sc); }
 function readColors(){ const cs=getComputedStyle(document.documentElement); ["surface","rule","base","ink","trail","trail-line","demo","leaf","sun","shell","snail","text","line","muted"].forEach(k=>T.col[k]=cs.getPropertyValue("--"+k).trim()); T.font=cs.getPropertyValue("--font-display").trim()||"sans-serif"; }
 const keyOf=()=>T.kind==="words"?"w:"+T.text:T.text;
@@ -620,7 +621,8 @@ function load(){
   if(T.kind==="letters"){ const lo=T.text.toLowerCase(); say((T.text===lo?"lowercase ":"capital ")+NAMES[lo]); }
   else say(T.text);
 }
-function reset(){ Object.assign(T,{si:0,p:0,lastCk:0,engaged:false,mistakes:0,offN:0,done:false,demo:null,trail:[]}); card.hidden=true; }
+function reset(){ if(T.round>5){ T.round=1; drawLeaves(); }   // a finished climb starts over from the first leaf
+  Object.assign(T,{si:0,p:0,lastCk:0,engaged:false,mistakes:0,offN:0,done:false,demo:null,trail:[]}); card.hidden=true; }
 function drawLeaves(){
   const lv=document.getElementById("leaves"); lv.hidden=T.mode!=="climb";
   lv.innerHTML=[1,2,3,4,5].map(i=>`<svg viewBox="0 0 24 24" class="${i<T.round?"lf-on":"lf-off"}" aria-hidden="true">${LEAF}</svg>`).join("");
@@ -754,7 +756,7 @@ function stopLoop(){ cancelAnimationFrame(T.loop); }
 function poly(pts,a,b){ ctx.beginPath(); for(let i=a;i<=b;i++){ const x=T.ox+pts[i][0]*T.sc, y=T.oy+pts[i][1]*T.sc; i===a?ctx.moveTo(x,y):ctx.lineTo(x,y);} }
 const X=p=>T.ox+p[0]*T.sc, Y=p=>T.oy+p[1]*T.sc;
 function draw(now){
-  const c=ctx, C=T.col, sc=T.sc, cf=cfg()||ROUNDS[5], tol=tolU();
+  const c=ctx, C=T.col, sc=T.sc, cf=cfg(), tol=tolU();
   c.setTransform(T.dpr,0,0,T.dpr,0,0); c.clearRect(0,0,T.W,T.H);
   if(!T.m) return;
   // ruled handwriting paper
