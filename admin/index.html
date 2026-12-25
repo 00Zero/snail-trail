@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Snail Trail letters: admin</title>
+<style>
+:root{--bg:#E8F0E4;--surface:#fff;--soft:#F3F7F0;--text:#213047;--muted:#56655C;--line:#D2DCCD;--leaf:#2F7D4A;--leaf-soft:#D3E8D6;--sun:#E9A92A;--shell:#B84F24;--rule:#8DB0DD;--base:#DE7B72;--ink:#2B3A8F;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.45 "Andika","Trebuchet MS",system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:20px 16px calc(60px + env(safe-area-inset-bottom,0px))}
+h1{font-size:30px;margin:0;color:var(--leaf)} h2{font-size:22px;margin:0 0 8px} h3{font-size:30px;margin:0;min-width:34px}
+p{margin:6px 0} .muted{color:var(--muted);font-size:15px}
+button,input,select{font:inherit;color:inherit}
+button{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:9px 14px;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true],.primary{background:var(--leaf);border-color:var(--leaf);color:#fff;font-weight:700}
+.danger{color:var(--shell)}
+input[type=file]{max-width:100%}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.box{background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+.head{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.head input{flex:1 1 200px;min-width:0;padding:9px 12px;border:2px solid var(--line);border-radius:10px;background:var(--soft)}
+.cards{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+.card{border:2px solid var(--line);border-radius:14px;padding:8px;text-align:center;min-width:128px;background:#fff}
+.card.picked{border-color:var(--leaf);background:var(--leaf-soft)}
+.card svg{height:130px;width:auto;max-width:240px;display:block;margin:0 auto;color:var(--ink)}
+.card b{display:block;font-size:18px}.card small{display:block;color:var(--muted);min-height:1.4em}
+.card .acts{display:flex;gap:6px;justify-content:center;margin-top:6px;flex-wrap:wrap}.card button{padding:7px 10px;font-size:15px}
+.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
+.keys button{padding:8px 0;font-size:19px}.keys .has{box-shadow:inset 0 -4px 0 var(--sun)}
+canvas{display:block;width:100%;height:min(62vh,560px);background:#fff;border:2px solid var(--line);border-radius:14px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#msg{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--text);color:#fff;padding:12px 18px;border-radius:12px;max-width:calc(100% - 32px);z-index:9}
+dialog{border:none;border-radius:18px;padding:16px;width:min(560px,calc(100% - 24px))}dialog::backdrop{background:rgba(10,20,14,.5)}
+dialog canvas{height:min(56vh,420px)}
+ol{margin:6px 0;padding-left:22px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Letter shapes</h1>
+  <p>Compare every version with the teacher, choose the right ones, and record how a letter should be written.</p>
+  <p class="muted">Choices, notes and recordings are saved only in this browser on this device. When you're finished, use <b>Send results</b>.</p>
+  <div class="row" role="group" aria-label="Section">
+    <button id="tabV" aria-pressed="true">Versions</button><button id="tabR" aria-pressed="false">Record a letter</button><button id="tabS" aria-pressed="false">Send results</button>
+  </div>
+
+  <section id="pV">
+    <div class="row" role="group" aria-label="Letter case"><button data-case="lower" aria-pressed="true">Lowercase</button><button data-case="caps" aria-pressed="false">Capitals</button></div>
+    <div id="list"><p>Loading letters…</p></div>
+    <div class="box"><h2>What changed in each set</h2><ol id="sets"></ol></div>
+  </section>
+
+  <section id="pR" hidden>
+    <div class="keys" id="keys" role="group" aria-label="Letter to record"></div>
+    <div class="row"><h3 id="rl">a</h3><span class="muted">Write the letter the way it should be taught, in the right order. Lift between separate strokes.</span></div>
+    <canvas id="pad" aria-label="Writing area"></canvas>
+    <div class="row">
+      <button id="rUndo">Undo stroke</button><button id="rClear">Clear</button><button id="rPlay">▶ Play back</button>
+      <button id="rGuide" aria-pressed="false">Show app's letter</button><button id="rSave" class="primary">Save recording</button>
+    </div>
+    <div class="cards" id="rCards"></div>
+  </section>
+
+  <section id="pS" hidden>
+    <div class="box"><h2>Send results</h2><p id="sum"></p>
+      <p>This makes one small file with your choices, notes and recordings. Attach it in your chat with Claude to have the app's letters updated.</p>
+      <div class="row"><button id="sFile" class="primary">Share or save file</button><button id="sCopy">Copy as text</button></div></div>
+    <div class="box"><h2>Load results</h2><p>Open a results file from another device. It adds to what's here; choices and notes in the file replace the ones for the same letter.</p>
+      <input type="file" id="sLoad" accept=".json,application/json" aria-label="Results file"></div>
+  </section>
+</main>
+<dialog id="dlg" aria-label="Playback"><canvas id="play"></canvas><div class="row"><b id="pName" style="margin-right:auto"></b><button id="pAgain">↺ Again</button><button id="pClose" class="primary">Close</button></div></dialog>
+<div id="msg" role="status" hidden></div>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id), LOW=[..."abcdefghijklmnopqrstuvwxyz"], CAP=[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"], ALL=[...LOW,...CAP];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function say(t){ $("msg").textContent=t; $("msg").hidden=false; clearTimeout(say.t); say.t=setTimeout(()=>$("msg").hidden=true,4000); }
+
+/* ---------- Saved choices and recordings (this device only) ---------- */
+const KEY="snailtrail.admin.v1";
+let DB={picks:{},notes:{},recs:{}};
+// Accepts only well-formed data, so a damaged or unrelated file can't break the page.
+function tidy(d){
+  const o={picks:{},notes:{},recs:{}}; if(!d||typeof d!=="object") return o;
+  for(const c of ALL){
+    const p=d.picks&&d.picks[c], n=d.notes&&d.notes[c], r=d.recs&&d.recs[c];
+    if(typeof p==="string"&&p.length<40) o.picks[c]=p;
+    if(typeof n==="string"&&n) o.notes[c]=n.slice(0,300);
+    if(Array.isArray(r)){ const ok=r.filter(x=>x&&/^[a-z0-9]{1,20}$/.test(x.id)&&Array.isArray(x.strokes)&&x.strokes.length&&x.strokes.every(s=>Array.isArray(s)&&s.length&&s.every(q=>Array.isArray(q)&&q.length===3&&q.every(Number.isFinite))))
+      .map(x=>({id:x.id,date:String(x.date||"").slice(0,10),strokes:x.strokes})); if(ok.length) o.recs[c]=ok; }
+  }
+  return o;
+}
+try{ DB=tidy(JSON.parse(localStorage.getItem(KEY))); }catch(e){}
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(DB)); return true; }catch(e){ say("This browser couldn't save that. Use Send results now so nothing is lost."); return false; } }
+
+/* ---------- Letter sets ---------- */
+let vers={}, app=null;   // vers[letter] = [{name,sets,svg,strokes}]
+const cut=h=>h.slice(h.indexOf("const L = {"),h.indexOf("/* ---------- Storage"));
+const make=t=>new Function(t+'\n;return {svgOf,model,has:c=>!!(L[c]||(typeof U!=="undefined"&&U[c]))};')();
+const get=async(u,json)=>{ const r=await fetch(u,{cache:"no-cache"}); if(!r.ok) throw new Error(u); return json?r.json():r.text(); };
+async function loadSets(){
+  const list=await get("letters/sets.json",true);
+  const [html,...src]=await Promise.all([get("../index.html"),...list.map(s=>get("letters/"+s.file))]);
+  app=make(cut(html)); const sets=src.map(make);
+  for(const c of ALL){ const v=[];
+    sets.forEach((s,i)=>{ if(!s.has(c)) return; const svg=s.svgOf(c,true), old=v.find(x=>x.svg===svg);
+      if(old) old.sets.push(i+1); else v.push({name:c+(v.length+1),svg,sets:[i+1],strokes:s.model(c).strokes.map(k=>k.pts)}); });
+    const now=app.svgOf(c,true); v.forEach(x=>x.now=x.svg===now); vers[c]=v; }
+  $("sets").innerHTML=list.map(s=>`<li><b>${esc(s.date)}</b>: ${esc(s.note)}</li>`).join("");
+}
+
+/* ---------- Versions ---------- */
+let caps=false;
+function recSvg(strokes){
+  const xs=strokes.flat().map(p=>p[0]), x0=Math.min(...xs)-24, w=Math.max(...xs)-x0+24;
+  const ys=strokes.flat().map(p=>p[1]), y0=Math.min(-212,Math.min(...ys)-20), y1=Math.max(110,Math.max(...ys)+20);
+  const ln=(y,a)=>`<line x1="${x0}" x2="${x0+w}" y1="${y}" y2="${y}" ${a} stroke-width="3" opacity=".55"/>`;
+  return `<svg viewBox="${x0} ${y0} ${w} ${y1-y0}" aria-hidden="true">${ln(-200,'stroke="var(--rule)"')}${ln(-100,'stroke="var(--rule)" stroke-dasharray="10 10"')}${ln(0,'stroke="var(--base)"')}`+
+    strokes.map(s=>`<polyline points="${(s.length>1?s:[s[0],s[0]]).map(p=>p[0]+","+p[1]).join(" ")}" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`).join("")+
+    strokes.map((s,i)=>`<circle cx="${s[0][0]}" cy="${s[0][1]}" r="13" fill="var(--leaf)"/><text x="${s[0][0]}" y="${s[0][1]+6}" font-size="18" font-weight="700" text-anchor="middle" fill="#fff">${i+1}</text>`).join("")+"</svg>";
+}
+const recName=(c,i)=>`${c} recording ${i+1}`;
+function cardsOf(c,only){
+  const card=(id,name,sub,svg,del)=>`<div class="card${DB.picks[c]===id?" picked":""}">${svg}<b>${esc(name)}</b><small>${sub}</small><div class="acts"><button data-play="${esc(id)}" data-c="${c}" aria-label="Play ${esc(name)}">▶</button><button data-pick="${esc(id)}" data-c="${c}" aria-pressed="${DB.picks[c]===id}" aria-label="Choose ${esc(name)}">${DB.picks[c]===id?"✓ Chosen":"Choose"}</button>${del?`<button class="danger" data-del="${esc(id)}" data-c="${c}" aria-label="Delete ${esc(name)}">Delete</button>`:""}</div></div>`;
+  return (only?"":vers[c].map(v=>card(v.name,v.name,v.now?"In the app now":"Set"+(v.sets.length>1?"s ":" ")+v.sets.join(", "),v.svg)).join(""))+
+    (DB.recs[c]||[]).map((r,i)=>card("rec:"+r.id,recName(c,i),esc(r.date),recSvg(r.strokes),true)).join("");
+}
+function drawList(){
+  if(!app) return;
+  $("list").innerHTML=(caps?CAP:LOW).map(c=>`<div class="box" id="L${c}"><div class="head"><h3>${c}</h3><input data-note="${c}" maxlength="300" placeholder="Teacher's notes" aria-label="Notes for ${c}" value="${esc(DB.notes[c]||"")}"><button data-rec="${c}">Record</button></div><div class="cards">${cardsOf(c)}</div></div>`).join("");
+}
+const redraw=c=>{ const b=$("L"+c); if(b) b.querySelector(".cards").innerHTML=cardsOf(c); if(c===letter) $("rCards").innerHTML=cardsOf(c,true); };
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return; const d=b.dataset, c=d.c;
+  if(d.case){ caps=d.case==="caps"; document.querySelectorAll("[data-case]").forEach(x=>x.setAttribute("aria-pressed",x===b)); drawList(); }
+  else if(d.pick){ if(DB.picks[c]===d.pick) delete DB.picks[c]; else DB.picks[c]=d.pick; save(); redraw(c); }
+  else if(d.play){ const i=(DB.recs[c]||[]).findIndex(r=>"rec:"+r.id===d.play), v=vers[c]&&vers[c].find(x=>x.name===d.play);
+    if(i>=0) openPlay(recName(c,i),DB.recs[c][i].strokes); else if(v) openPlay(v.name,v.strokes); }
+  else if(d.del){ if(!confirm("Delete this recording?")) return; DB.recs[c]=DB.recs[c].filter(r=>"rec:"+r.id!==d.del); if(!DB.recs[c].length) delete DB.recs[c]; if(DB.picks[c]===d.del) delete DB.picks[c]; save(); redraw(c); drawKeys(); }
+  else if(d.rec){ setLetter(d.rec); tab("R"); }
+  else if(d.key) setLetter(d.key);
+});
+document.addEventListener("input",e=>{ const c=e.target.dataset.note; if(!c) return; const t=e.target.value.trim(); if(t) DB.notes[c]=t; else delete DB.notes[c]; save(); });
+
+/* ---------- Drawing on ruled paper: units match the app (baseline 0, midline -100, top -200) ---------- */
+function paper(cv){
+  const r=cv.getBoundingClientRect(), dpr=Math.min(devicePixelRatio||1,3), x=cv.getContext("2d");
+  cv.width=Math.round(r.width*dpr); cv.height=Math.round(r.height*dpr); x.setTransform(dpr,0,0,dpr,0,0);
+  const sc=r.height/380, oy=240*sc, ox=r.width/2;
+  const P={x,sc,ox,oy,W:r.width,H:r.height,
+    clear(){ x.clearRect(0,0,P.W,P.H); [[-200,"#8DB0DD",[]],[-100,"#8DB0DD",[12,10]],[0,"#DE7B72",[]],[100,"#C6D6EA",[4,8]]].forEach(([y,c,d])=>{x.strokeStyle=c;x.lineWidth=2;x.setLineDash(d);x.beginPath();x.moveTo(0,oy+y*sc);x.lineTo(P.W,oy+y*sc);x.stroke();}); x.setLineDash([]); },
+    line(pts,n,col,w,dx){ if(!n) return; x.strokeStyle=col;x.lineWidth=w;x.lineCap=x.lineJoin="round";x.beginPath(); for(let i=0;i<n;i++){const X=ox+(pts[i][0]+dx)*sc,Y=oy+pts[i][1]*sc; i?x.lineTo(X,Y):x.moveTo(X,Y);} if(n===1) x.lineTo(ox+(pts[0][0]+dx)*sc+.1,oy+pts[0][1]*sc); x.stroke(); },
+    num(p,i,dx){ const X=ox+(p[0]+dx)*sc,Y=oy+p[1]*sc; x.fillStyle="#2F7D4A";x.beginPath();x.arc(X,Y,13,0,7);x.fill();x.fillStyle="#fff";x.font="700 15px system-ui";x.textAlign="center";x.textBaseline="middle";x.fillText(i+1,X,Y+1); }};
+  return P;
+}
+const mid=st=>{const xs=st.flat().map(p=>p[0]); return -(Math.min(...xs)+Math.max(...xs))/2;};
+
+/* ---------- Playback ---------- */
+let playing=0, last=null;
+function openPlay(name,strokes){ last=[name,strokes]; $("pName").textContent=name+": "+strokes.length+(strokes.length>1?" strokes":" stroke"); if(!$("dlg").open) $("dlg").showModal(); animate(strokes); }
+function animate(strokes){
+  cancelAnimationFrame(playing); const P=paper($("play")), dx=mid(strokes), t0=performance.now();
+  // Recordings carry real times and play at the speed they were written; saved versions play at a steady pace.
+  let at=250; const plan=strokes.map(s=>{ let t=0; const times=s.map((p,i)=>{ if(p.length>2) return p[2]; if(i) t+=Math.hypot(p[0]-s[i-1][0],p[1]-s[i-1][1])*3.6; return t; }); const from=at; at+=times[times.length-1]+450; return {s,times,from}; });
+  const step=now=>{ const t=now-t0; P.clear();
+    strokes.forEach(s=>P.line(s,s.length,"#E3E8F0",9*P.sc,dx));
+    let tip=null; plan.forEach(({s,times,from},i)=>{ if(t<from) return; let n=times.findIndex(q=>q>t-from); if(n<0) n=s.length; else if(n) tip=s[n-1]; P.line(s,n,"#2B3A8F",9*P.sc,dx); P.num(s[0],i,dx); });
+    if(tip){ P.x.fillStyle="#E9A92A"; P.x.beginPath(); P.x.arc(P.ox+(tip[0]+dx)*P.sc,P.oy+tip[1]*P.sc,9,0,7); P.x.fill(); }
+    if(t<at&&$("dlg").open) playing=requestAnimationFrame(step); };
+  playing=requestAnimationFrame(step);
+}
+$("pAgain").onclick=()=>openPlay(...last); $("pClose").onclick=()=>$("dlg").close();
+
+/* ---------- Recorder ---------- */
+let letter="a", ink=[], live=null, pid=null, pen=false, guide=false, P=null;
+const pad=$("pad");
+function drawKeys(){ $("keys").innerHTML=ALL.map(c=>`<button data-key="${c}" class="${DB.recs[c]?"has":""}" aria-pressed="${c===letter}" aria-label="${c===c.toLowerCase()?"lowercase":"capital"} ${c}${DB.recs[c]?", recorded":""}">${c}</button>`).join(""); }
+function setLetter(c){
+  if(c!==letter&&ink.length&&!confirm("Leave this letter without saving what you wrote?")) return;
+  if(c!==letter){ letter=c; ink=[]; } $("rl").textContent=c; $("rCards").innerHTML=cardsOf(c,true); drawKeys(); drawPad(); }
+function drawPad(){
+  if($("pR").hidden||!P) return; P.clear();
+  if(guide&&app){ const st=app.model(letter).strokes.map(k=>k.pts), dx=mid(st); st.forEach(s=>P.line(s,s.length,"#D9E2D4",12*P.sc,dx)); }
+  [...ink,...(live?[live]:[])].forEach((s,i)=>{ P.line(s,s.length,"#2B3A8F",7*P.sc,0); P.num(s[0],i,0); });
+  $("rUndo").disabled=$("rClear").disabled=$("rPlay").disabled=$("rSave").disabled=!ink.length;
+}
+const pt=e=>{const r=pad.getBoundingClientRect(); return [(e.clientX-r.left-P.ox)/P.sc,(e.clientY-r.top-P.oy)/P.sc,e.timeStamp];};
+pad.addEventListener("pointerdown",e=>{ if(e.pointerType==="pen") pen=true; if((pen&&e.pointerType==="touch")||pid!==null||!P) return;   // ignore the palm once a Pencil is used
+  e.preventDefault(); pid=e.pointerId; try{pad.setPointerCapture(pid);}catch(_){} live=[pt(e)]; drawPad(); });
+pad.addEventListener("pointermove",e=>{ if(e.pointerId!==pid) return; let ev=e.getCoalescedEvents?e.getCoalescedEvents():[]; if(!ev.length) ev=[e];
+  for(const q of ev){ const p=pt(q), l=live[live.length-1]; if(Math.hypot(p[0]-l[0],p[1]-l[1])>=2) live.push(p); } drawPad(); });
+pad.addEventListener("pointerup",e=>{ if(e.pointerId!==pid) return; ink.push(live); live=null; pid=null; drawPad(); });
+pad.addEventListener("pointercancel",e=>{ if(e.pointerId!==pid) return; live=null; pid=null; drawPad(); });
+["touchstart","touchmove","gesturestart"].forEach(t=>pad.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+const pack=()=>{ const x0=Math.min(...ink.flat().map(p=>p[0])), r=v=>Math.round(v*10)/10; return ink.map(s=>s.map(p=>[r(p[0]-x0),r(p[1]),Math.max(0,Math.round(p[2]-s[0][2]))])); };
+$("rUndo").onclick=()=>{ink.pop(); drawPad();}; $("rClear").onclick=()=>{ink=[]; drawPad();};
+$("rPlay").onclick=()=>openPlay(letter,pack());
+$("rGuide").onclick=()=>{guide=!guide; $("rGuide").setAttribute("aria-pressed",guide); drawPad();};
+$("rSave").onclick=()=>{ const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6), d=new Date(), date=[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,"0")).join("-");
+  (DB.recs[letter]=DB.recs[letter]||[]).push({id,date,strokes:pack()}); DB.picks[letter]="rec:"+id;
+  if(save()){ ink=[]; say(`Saved and chosen for ${letter}.`); } redraw(letter); drawKeys(); drawPad(); };
+new ResizeObserver(()=>{ if(!$("pR").hidden){ P=paper(pad); drawPad(); } }).observe(pad);
+addEventListener("beforeunload",e=>{ if(ink.length) e.preventDefault(); });
+
+/* ---------- Send and load ---------- */
+const out=()=>JSON.stringify({app:"snail-trail-letters",made:new Date().toISOString(),units:"baseline 0, midline -100, top -200; points are [x, y, milliseconds] in writing order",...DB});
+const fname=()=>`snail-trail-letters-${new Date().toISOString().slice(0,10)}.json`;
+function summary(){ const n=o=>Object.keys(o).length, r=Object.values(DB.recs).reduce((a,l)=>a+l.length,0); $("sum").textContent=`On this device: ${n(DB.picks)} of 52 letters chosen, ${r} recording${r===1?"":"s"}, ${n(DB.notes)} note${n(DB.notes)===1?"":"s"}.`; }
+$("sFile").onclick=async()=>{ const f=new File([out()],fname(),{type:"application/json"});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f]}); return; }catch(e){ if(e.name==="AbortError") return; } }
+  const a=document.createElement("a"); a.href=URL.createObjectURL(f); a.download=f.name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); };
+$("sCopy").onclick=async()=>{ try{ await navigator.clipboard.writeText(out()); say("Copied."); }catch(e){ say("Couldn't copy. Use the file instead."); } };
+$("sLoad").onchange=async e=>{ const f=e.target.files[0]; if(!f) return;
+  try{ const raw=JSON.parse(await f.text()); if(raw.app!=="snail-trail-letters") throw 0; const d=tidy(raw);
+    Object.assign(DB.picks,d.picks); Object.assign(DB.notes,d.notes);
+    for(const c in d.recs){ const have=DB.recs[c]=DB.recs[c]||[]; d.recs[c].forEach(r=>{ if(!have.some(x=>x.id===r.id)) have.push(r); }); }
+    if(save()) say("Results loaded."); drawList(); drawKeys(); redraw(letter); summary();
+  }catch(_){ say("That isn't a Snail Trail results file."); } e.target.value=""; };
+
+function tab(t){ for(const k of "VRS"){ $("p"+k).hidden=k!==t; $("tab"+k).setAttribute("aria-pressed",k===t); } if(t==="R"){ P=paper(pad); drawPad(); } if(t==="S") summary(); if(t!=="V") scrollTo(0,0); }
+$("tabV").onclick=()=>tab("V"); $("tabR").onclick=()=>tab("R"); $("tabS").onclick=()=>tab("S");
+loadSets().then(()=>{ drawList(); setLetter(letter); }).catch(()=>{ $("list").innerHTML="<p>The letters didn't load. Check the connection and reload the page.</p>"; });
+})();
+</script>
+</body>
+</html>

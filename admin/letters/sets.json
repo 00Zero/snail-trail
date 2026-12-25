@@ -1,0 +1,37 @@
+[
+ {
+  "file": "set-01-original.js",
+  "date": "2026-11-08",
+  "note": "Original lowercase letters"
+ },
+ {
+  "file": "set-02-first-capitals.js",
+  "date": "2026-11-09",
+  "note": "Added capitals (no known source) and changed the c"
+ },
+ {
+  "file": "set-03-lowercase-redraw.js",
+  "date": "2026-12-12",
+  "note": "Lowercase redrawn toward AMI Montessori style"
+ },
+ {
+  "file": "set-04-f-one-waist.js",
+  "date": "2026-12-12",
+  "note": "f changed so its loops meet at one point"
+ },
+ {
+  "file": "set-05-c-and-e.js",
+  "date": "2026-12-12",
+  "note": "c and e lost their flat bottoms, and small changes to how most letters end (on the live site as of 2026-12-25)"
+ },
+ {
+  "file": "set-06-b-and-tails.js",
+  "date": "2026-12-25",
+  "note": "b redrawn from the video; tails smoothed on f, g, j, q, y, z and G, J, Y, Z"
+ },
+ {
+  "file": "set-07-f-from-video.js",
+  "date": "2026-12-25",
+  "note": "f redrawn from the video"
+ }
+]

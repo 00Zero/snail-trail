@@ -25,12 +25,12 @@ node tests/check-letters.js index.html tests/sheet.svg
 ```
 This draws every letter, number, and sample word to `tests/sheet.svg` (open it in a browser). It also simulates a child tracing each one at every trail width and reports any that don't finish. The "shortcut" numbers should stay well below 1.
 
-## Going back to an earlier letter shape
-`letter-versions/` keeps every version of the letters. Open `letter-versions/index.html` to see them side by side, each with a name like `b2`. Each `set-*.js` file is a complete, restorable copy of the letter section of `index.html`.
+## Letter admin page
+`/admin/` isn't linked from the app, but anyone with the address can open it. It shows every version of every letter (with names like `b2`), lets you choose one and add notes, and records how a letter should be written. Choices and recordings stay in that browser until you use **Send results**. The page can't change the app itself.
 
-After changing any letter, save the new set:
+`admin/letters/` holds the saved sets. Each `set-*.js` file is a complete, restorable copy of the letter section of `index.html`. After changing any letter, save the new set:
 ```bash
-node letter-versions/build.js save short-name "What changed"
+node admin/save-letters.js short-name "What changed"
 ```
 
 ## Ideas for later
